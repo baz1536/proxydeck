@@ -3,7 +3,7 @@ server {
 	listen {{NPM_ADMIN_PORT}} default;
 	listen [::]:{{NPM_ADMIN_PORT}} default;
 
-	server_name nginxproxymanager;
+	server_name proxydeck;
 	root /app/frontend;
 	access_log /dev/null;
 

@@ -1,6 +1,6 @@
 {
 	"name": "proxydeck",
-	"version": "2.17.1+fork.4",
+	"version": "2.17.1+fork.5",
 	"type": "module",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"contributors": [
