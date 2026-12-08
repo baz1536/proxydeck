@@ -58,6 +58,17 @@ jobs:
             ${{ vars.DOCKERHUB_IMAGE }}:${{ steps.version.outputs.docker_tag }}
             ${{ vars.DOCKERHUB_IMAGE }}:latest
 
+      # Keep the Docker Hub overview in step with docker/DOCKERHUB.md
+      - name: Update Docker Hub description
+        if: "!contains(github.event.head_commit.message, '[skip build]')"
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ vars.DOCKERHUB_IMAGE }}
+          short-description: "ProxyDeck: unofficial fork of Nginx Proxy Manager (MIT) with a dashboard, cert expiry and audit logs"
+          readme-filepath: ./docker/DOCKERHUB.md
+
       - name: Deploy via Portainer API (primary host)
         env:
           PORTAINER_URL: ${{ secrets.PORTAINER_URL }}
@@ -75,6 +86,7 @@ jobs:
             -H "X-API-Key: $PORTAINER_API_KEY" \
             -H "Content-Type: application/json" \
             -d "{\"stackFileContent\": $(echo "$STACK_FILE" | jq -Rs .), \"pullImage\": true}" \
+            -o /dev/null -w "Portainer PUT HTTP %{http_code}\n" \
             || echo "PUT connection dropped (expected — this stack fronts Portainer's own traffic) — continuing"
 
       - name: Deploy via Portainer API (secondary host)
@@ -114,8 +126,7 @@ jobs:
             -H "X-API-Key: $PORTAINER_API_KEY" \
             -H "Content-Type: application/json" \
             -d "{\"stackFileContent\": $(echo "$STACK_FILE" | jq -Rs .), \"pullImage\": true}" \
-            > /tmp/deploy_resp.json
-          cat /tmp/deploy_resp.json
+            -o /dev/null -w "Portainer PUT HTTP %{http_code}\n"
 
           for attempt in 1 2 3 4 5 6; do
             STATUS=$(curl -sk "$PORTAINER_URL/api/stacks/$STACK_ID" \
