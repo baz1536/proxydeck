@@ -1,3 +1,24 @@
+# ProxyDeck (npm-fork)
+
+> **This is an unofficial fork of [Nginx Proxy Manager](https://github.com/NginxProxyManager/nginx-proxy-manager)
+> by jc21, released under the MIT licence.** It is not affiliated with or endorsed by the upstream project.
+> Please report issues with this fork [here](https://github.com/baz1536/proxydeck/issues),
+> not upstream.
+
+**What this fork adds**
+
+- Dashboard: proxy, redirection, stream and 404 host counts, domains grouped by base domain, and a certificate-expiry list
+- Audit Logs and Logs pages
+
+**Docker image:** `baz1536/npm-fork`. Use it in place of `jc21/nginx-proxy-manager` in the setup instructions below.
+
+Versions follow upstream with a fork suffix, e.g. `2.17.1+fork.1` is based on upstream v2.17.1.
+Docker tags can't contain `+`, so the matching image tag is `2.17.1-fork.1`.
+
+The upstream README follows.
+
+---
+
 <p align="center">
 	<img src="https://nginxproxymanager.com/github.png">
 	<br><br>

@@ -2,14 +2,7 @@ import { IconDotsVertical, IconDownload, IconRefresh, IconTrash } from "@tabler/
 import { createColumnHelper, useTable } from "@tanstack/react-table";
 import { useMemo } from "react";
 import type { Certificate } from "src/api/backend";
-import {
-	CertificateInUseFormatter,
-	DateFormatter,
-	DomainsFormatter,
-	EmptyData,
-	GravatarFormatter,
-	HasPermission,
-} from "src/components";
+import { CertificateInUseFormatter, DateFormatter, DomainsFormatter, EmptyData, HasPermission } from "src/components";
 import { type Features, features } from "src/components/Table/features";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
@@ -28,28 +21,13 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 	const columnHelper = createColumnHelper<Features, Certificate>();
 	const columns = useMemo(
 		() => [
-			columnHelper.accessor((row: any) => row.owner, {
-				id: "owner",
-				cell: (info: any) => {
-					const value = info.getValue();
-					return <GravatarFormatter url={value ? value.avatar : ""} name={value ? value.name : ""} />;
-				},
-				meta: {
-					className: "w-1",
-				},
-			}),
 			columnHelper.accessor((row: any) => row, {
 				id: "domainNames",
 				header: intl.formatMessage({ id: "column.name" }),
 				cell: (info: any) => {
 					const value = info.getValue();
 					return (
-						<DomainsFormatter
-							domains={value.domainNames}
-							createdOn={value.createdOn}
-							niceName={value.niceName}
-							provider={value.provider || ""}
-						/>
+						<DomainsFormatter domains={value.domainNames} niceName={value.niceName} provider={value.provider || ""} />
 					);
 				},
 			}),
@@ -72,6 +50,13 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 						return <T id="certificates.custom" />;
 					}
 					return <T id={r.provider} />;
+				},
+			}),
+			columnHelper.accessor((row: any) => row.createdOn, {
+				id: "createdOn",
+				header: intl.formatMessage({ id: "column.issued" }),
+				cell: (info: any) => {
+					return <DateFormatter value={info.getValue()} />;
 				},
 			}),
 			columnHelper.accessor((row: any) => row.expiresOn, {

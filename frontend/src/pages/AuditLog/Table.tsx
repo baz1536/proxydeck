@@ -1,7 +1,7 @@
 import { createColumnHelper, useTable } from "@tanstack/react-table";
 import { useMemo } from "react";
 import type { AuditLog } from "src/api/backend";
-import { EventFormatter, GravatarFormatter } from "src/components";
+import { EventFormatter } from "src/components";
 import { type Features, features } from "src/components/Table/features";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
@@ -15,17 +15,6 @@ export default function Table({ data, isFetching, onSelectItem }: Props) {
 	const columnHelper = createColumnHelper<Features, AuditLog>();
 	const columns = useMemo(
 		() => [
-			columnHelper.accessor((row: any) => row.user, {
-				id: "owner",
-				enableSorting: false,
-				cell: (info: any) => {
-					const value = info.getValue();
-					return <GravatarFormatter url={value ? value.avatar : ""} name={value ? value.name : ""} />;
-				},
-				meta: {
-					className: "w-1",
-				},
-			}),
 			columnHelper.accessor((row: any) => row, {
 				id: "objectType",
 				header: intl.formatMessage({ id: "column.event" }),

@@ -293,6 +293,9 @@
 	"column.incoming-port": {
 		"defaultMessage": "Incoming Port"
 	},
+	"column.issued": {
+		"defaultMessage": "Issued"
+	},
 	"column.name": {
 		"defaultMessage": "Name"
 	},
@@ -334,6 +337,27 @@
 	},
 	"dashboard": {
 		"defaultMessage": "Dashboard"
+	},
+	"dashboard.cert-expired": {
+		"defaultMessage": "Expired"
+	},
+	"dashboard.cert-expiring-soon": {
+		"defaultMessage": "Expiring within 30 days"
+	},
+	"dashboard.cert-ok": {
+		"defaultMessage": "Valid"
+	},
+	"dashboard.cert-overview": {
+		"defaultMessage": "Certificate Expiry"
+	},
+	"dashboard.domains-by-base": {
+		"defaultMessage": "Domains by Base Domain"
+	},
+	"dashboard.no-data": {
+		"defaultMessage": "No data yet"
+	},
+	"dashboard.total-domains": {
+		"defaultMessage": "{count} domains across {groups} base domains"
 	},
 	"dead-host": {
 		"defaultMessage": "404 Host"
@@ -434,8 +458,14 @@
 	"expires.on": {
 		"defaultMessage": "Expires: {date}"
 	},
+	"footer.fork-of": {
+		"defaultMessage": "Fork of {upstream}"
+	},
 	"footer.github-fork": {
 		"defaultMessage": "Fork me on Github"
+	},
+	"footer.source": {
+		"defaultMessage": "Source on GitHub"
 	},
 	"form.unsaved-changes": {
 		"defaultMessage": "You have unsaved changes. Are you sure you want to discard them?"
@@ -623,6 +653,9 @@
 	"object.event.updated": {
 		"defaultMessage": "Updated {object}"
 	},
+	"object.event.webhook-fired": {
+		"defaultMessage": "Webhook Fired"
+	},
 	"offline": {
 		"defaultMessage": "Offline"
 	},
@@ -757,6 +790,42 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Redirect"
+	},
+	"settings.domain-grouping-level": {
+		"defaultMessage": "Domain Grouping"
+	},
+	"settings.domain-grouping-level.description": {
+		"defaultMessage": "How many trailing domain labels are used to group hosts on the Dashboard"
+	},
+	"settings.webhooks": {
+		"defaultMessage": "Webhooks"
+	},
+	"settings.webhooks.events": {
+		"defaultMessage": "Trigger on events"
+	},
+	"settings.webhooks.header-key": {
+		"defaultMessage": "Header Name"
+	},
+	"settings.webhooks.header-key.description": {
+		"defaultMessage": "Optional. Custom header to send with the webhook request, e.g. for authentication."
+	},
+	"settings.webhooks.header-value": {
+		"defaultMessage": "Header Value"
+	},
+	"settings.webhooks.instance-name": {
+		"defaultMessage": "Instance Name"
+	},
+	"settings.webhooks.instance-name.description": {
+		"defaultMessage": "Optional. Identifies this instance in the webhook's \"source\" field, useful when multiple instances share domain names."
+	},
+	"settings.webhooks.test": {
+		"defaultMessage": "Test"
+	},
+	"settings.webhooks.url": {
+		"defaultMessage": "Webhook URL"
+	},
+	"settings.webhooks.url.description": {
+		"defaultMessage": "URL to notify when a certificate is issued, renewed, or fails. Leave blank to disable."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Get started by creating your admin account."

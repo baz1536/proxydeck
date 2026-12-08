@@ -14,7 +14,7 @@
 			"schema": {
 				"type": "string",
 				"minLength": 1,
-				"enum": ["default-site"]
+				"enum": ["default-site", "certificate-webhook"]
 			},
 			"required": true,
 			"description": "Setting ID",
@@ -32,10 +32,17 @@
 					"minProperties": 1,
 					"properties": {
 						"value": {
-							"type": "string",
-							"minLength": 1,
-							"enum": ["congratulations", "404", "444", "redirect", "html"],
-							"example": "html"
+							"description": "Value in almost any form",
+							"example": "html",
+							"anyOf": [
+								{
+									"type": "string",
+									"enum": ["congratulations", "404", "444", "redirect", "html"]
+								},
+								{
+									"type": "string"
+								}
+							]
 						},
 						"meta": {
 							"type": "object",
@@ -46,6 +53,22 @@
 								},
 								"html": {
 									"type": "string"
+								},
+								"header_key": {
+									"type": "string"
+								},
+								"header_value": {
+									"type": "string"
+								},
+								"instance_name": {
+									"type": "string"
+								},
+								"events": {
+									"type": "array",
+									"items": {
+										"type": "string",
+										"enum": ["certificate.issued", "certificate.renewed", "certificate.failed"]
+									}
 								}
 							},
 							"example": {

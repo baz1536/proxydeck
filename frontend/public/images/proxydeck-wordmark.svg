@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" role="img" aria-label="ProxyDeck">
+	<rect width="64" height="64" rx="14" fill="#206bc4"/>
+	<rect x="14" y="14" width="30" height="9" rx="3" fill="#fff" opacity="0.55"/>
+	<rect x="14" y="27.5" width="30" height="9" rx="3" fill="#fff" opacity="0.8"/>
+	<rect x="14" y="41" width="30" height="9" rx="3" fill="#fff"/>
+	<path d="M47 22 L55 32 L47 42" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+	<text x="80" y="44" font-family="-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="600" fill="#6c7a91">Proxy<tspan fill="#206bc4">Deck</tspan></text>
+</svg>

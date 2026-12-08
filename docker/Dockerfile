@@ -37,9 +37,16 @@ RUN /tmp/install-s6 "${TARGETPLATFORM}" && rm -f /tmp/install-s6
 
 EXPOSE 80 81 443
 
+HEALTHCHECK --interval=10s --timeout=2s --start-period=5s --retries=2 \
+	CMD /usr/bin/check-health
+
 COPY backend       /app
 COPY frontend/dist /app/frontend
 COPY docker/rootfs /
+
+# MIT licence: the copyright notice and licence text must ship with the software
+COPY LICENSE /LICENSE
+COPY LICENSE /usr/share/doc/npm-fork/LICENSE
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA
 COPY --from=testca /home/step/certs/root_ca.crt /etc/ssl/certs/NginxProxyManager.crt
@@ -59,8 +66,12 @@ ENTRYPOINT [ "/init" ]
 
 LABEL org.label-schema.schema-version="1.0" \
 	org.label-schema.license="MIT" \
-	org.label-schema.name="nginx-proxy-manager" \
-	org.label-schema.description="Docker container for managing Nginx proxy hosts with a simple, powerful interface " \
-	org.label-schema.url="https://github.com/jc21/nginx-proxy-manager" \
-	org.label-schema.vcs-url="https://github.com/jc21/nginx-proxy-manager.git" \
-	org.label-schema.cmd="docker run --rm -ti jc21/nginx-proxy-manager:latest"
+	org.label-schema.name="npm-fork" \
+	org.label-schema.description="ProxyDeck: an unofficial fork of Nginx Proxy Manager (MIT). Not affiliated with or endorsed by the upstream project." \
+	org.label-schema.url="https://github.com/baz1536/proxydeck" \
+	org.label-schema.vcs-url="https://github.com/baz1536/proxydeck.git" \
+	org.label-schema.cmd="docker run --rm -ti baz1536/npm-fork:latest" \
+	org.opencontainers.image.title="npm-fork" \
+	org.opencontainers.image.description="ProxyDeck: an unofficial fork of Nginx Proxy Manager (MIT)" \
+	org.opencontainers.image.licenses="MIT" \
+	org.opencontainers.image.source="https://github.com/baz1536/proxydeck"

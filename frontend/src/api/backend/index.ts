@@ -48,6 +48,7 @@ export * from "./renewCertificate";
 export * from "./responseTypes";
 export * from "./setPermissions";
 export * from "./testHttpCertificate";
+export * from "./testWebhook";
 export * from "./toggleDeadHost";
 export * from "./toggleProxyHost";
 export * from "./toggleRedirectionHost";

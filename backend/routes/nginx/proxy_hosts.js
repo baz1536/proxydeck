@@ -13,6 +13,32 @@ const router = express.Router({
 	mergeParams: true,
 });
 
+const maxLogLines = 1000;
+const maxLogBytes = 2 * 1024 * 1024;
+
+/**
+ * Reads the end of a log file without loading the rest of it
+ *
+ * @param   {String}  logFile
+ * @returns {Promise<String>}
+ */
+const readLogTail = async (logFile) => {
+	const handle = await fs.promises.open(logFile, "r");
+	try {
+		const { size } = await handle.stat();
+		const length = Math.min(size, maxLogBytes);
+		const { bytesRead, buffer } = await handle.read(Buffer.alloc(length), 0, length, size - length);
+		const lines = buffer.subarray(0, bytesRead).toString("utf8").split("\n");
+		// A read from part way through the file starts part way through a line
+		if (length < size) {
+			lines.shift();
+		}
+		return lines.slice(-maxLogLines).join("\n");
+	} finally {
+		await handle.close();
+	}
+};
+
 /**
  * /api/nginx/proxy-hosts
  */
@@ -255,15 +281,7 @@ router
 
 			let logs = "";
 			if (fs.existsSync(logFile)) {
-				const content = fs.readFileSync(logFile, { encoding: "utf8" });
-				const lines = content.split("\n");
-				// Return last 1000 lines to avoid huge payloads
-				const maxLines = 1000;
-				if (lines.length > maxLines) {
-					logs = lines.slice(-maxLines).join("\n");
-				} else {
-					logs = content;
-				}
+				logs = await readLogTail(logFile);
 			}
 
 			res.status(200).send({ logs });

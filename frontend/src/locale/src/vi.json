@@ -293,6 +293,9 @@
 	"column.incoming-port": {
 		"defaultMessage": "Cổng vào"
 	},
+	"column.issued": {
+		"defaultMessage": "Đã cấp"
+	},
 	"column.name": {
 		"defaultMessage": "Tên"
 	},
@@ -334,6 +337,27 @@
 	},
 	"dashboard": {
 		"defaultMessage": "Bảng điều khiển"
+	},
+	"dashboard.cert-expired": {
+		"defaultMessage": "Đã hết hạn"
+	},
+	"dashboard.cert-expiring-soon": {
+		"defaultMessage": "Hết hạn trong vòng 30 ngày"
+	},
+	"dashboard.cert-ok": {
+		"defaultMessage": "Hợp lệ"
+	},
+	"dashboard.cert-overview": {
+		"defaultMessage": "Thời hạn chứng chỉ"
+	},
+	"dashboard.domains-by-base": {
+		"defaultMessage": "Tên miền theo tên miền gốc"
+	},
+	"dashboard.no-data": {
+		"defaultMessage": "Chưa có dữ liệu"
+	},
+	"dashboard.total-domains": {
+		"defaultMessage": "{count} tên miền trên {groups} tên miền gốc"
 	},
 	"dead-host": {
 		"defaultMessage": "Máy chủ 404"
@@ -434,8 +458,14 @@
 	"expires.on": {
 		"defaultMessage": "Hết hạn: {date}"
 	},
+	"footer.fork-of": {
+		"defaultMessage": "Bản fork của {upstream}"
+	},
 	"footer.github-fork": {
 		"defaultMessage": "Fork dự án này trên Github"
+	},
+	"footer.source": {
+		"defaultMessage": "Mã nguồn trên GitHub"
 	},
 	"form.unsaved-changes": {
 		"defaultMessage": "Bạn có các thay đổi chưa được lưu. Bạn có chắc chắn muốn hủy bỏ chúng không?"
@@ -623,6 +653,9 @@
 	"object.event.updated": {
 		"defaultMessage": "Đã cập nhật {object}"
 	},
+	"object.event.webhook-fired": {
+		"defaultMessage": "Đã gửi webhook"
+	},
 	"offline": {
 		"defaultMessage": "Ngoại tuyến"
 	},
@@ -757,6 +790,42 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Chuyển hướng"
+	},
+	"settings.domain-grouping-level": {
+		"defaultMessage": "Nhóm tên miền"
+	},
+	"settings.domain-grouping-level.description": {
+		"defaultMessage": "Số nhãn cuối của tên miền được dùng để nhóm các máy chủ trên Bảng điều khiển"
+	},
+	"settings.webhooks": {
+		"defaultMessage": "Webhook"
+	},
+	"settings.webhooks.events": {
+		"defaultMessage": "Kích hoạt khi có sự kiện"
+	},
+	"settings.webhooks.header-key": {
+		"defaultMessage": "Tên tiêu đề"
+	},
+	"settings.webhooks.header-key.description": {
+		"defaultMessage": "Không bắt buộc. Tiêu đề tùy chỉnh gửi kèm yêu cầu webhook, ví dụ để xác thực."
+	},
+	"settings.webhooks.header-value": {
+		"defaultMessage": "Giá trị tiêu đề"
+	},
+	"settings.webhooks.instance-name": {
+		"defaultMessage": "Tên phiên bản"
+	},
+	"settings.webhooks.instance-name.description": {
+		"defaultMessage": "Không bắt buộc. Xác định phiên bản này trong trường \"source\" của webhook, hữu ích khi nhiều phiên bản dùng chung tên miền."
+	},
+	"settings.webhooks.test": {
+		"defaultMessage": "Kiểm tra"
+	},
+	"settings.webhooks.url": {
+		"defaultMessage": "URL webhook"
+	},
+	"settings.webhooks.url.description": {
+		"defaultMessage": "URL nhận thông báo khi chứng chỉ được cấp, gia hạn hoặc thất bại. Để trống để tắt."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Bắt đầu bằng cách tạo tài khoản quản trị viên."

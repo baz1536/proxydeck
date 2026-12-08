@@ -5,5 +5,43 @@ set -e
 
 . /usr/bin/common.sh
 
+# List pids of nginx processes left over from a previous master
+# (master, worker, cache manager/loader). Matches the process title
+# nginx sets ("nginx: ..."), so short-lived commands such as
+# "nginx -t" or "nginx -s reload" are never matched.
+nginx_orphans() {
+	local dir pid title
+	for dir in /proc/[0-9]*; do
+		pid="${dir#/proc/}"
+		[ "$pid" = "$$" ] && continue
+		title="$(tr '\0' ' ' < "$dir/cmdline" 2>/dev/null || true)"
+		case "$title" in
+			'nginx: '*) echo "$pid" ;;
+		esac
+	done
+}
+
+# s6 only runs this script when no supervised nginx is running. If the
+# master was killed (e.g. by the OOM killer) its workers survive and keep
+# ports 80/443/81 bound, so the new master fails with "Address already in
+# use" forever. Clear them out before starting.
+ORPHANS="$(nginx_orphans)"
+if [ -n "$ORPHANS" ]; then
+	log_error "Found orphaned nginx processes ($(echo "$ORPHANS" | tr '\n' ' ')), stopping them ..."
+	# shellcheck disable=SC2086
+	kill -TERM $ORPHANS 2>/dev/null || true
+	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		[ -z "$(nginx_orphans)" ] && break
+		sleep 0.5
+	done
+	ORPHANS="$(nginx_orphans)"
+	if [ -n "$ORPHANS" ]; then
+		# shellcheck disable=SC2086
+		kill -KILL $ORPHANS 2>/dev/null || true
+		sleep 0.5
+	fi
+	rm -f /run/nginx/nginx.pid
+fi
+
 log_info 'Starting nginx ...'
 exec s6-setuidgid "$PUID:$PGID" nginx

@@ -204,6 +204,18 @@ value by specifying it as a Docker environment variable. The default if not spec
   ...
 ```
 
+## Login Rate Limiting
+
+Login attempts (`/api/tokens` and `/api/tokens/2fa`) are rate limited to reduce the risk of brute-force attacks.
+Only failed attempts count:
+
+- 10 per minute per IP address and account (or, for 2FA codes, per IP address and user)
+- 30 per minute per IP address across all accounts
+
+The IP address used is the one the admin interface's nginx receives the connection from, so a client can't
+change it by sending an `X-Real-IP` header. If the admin interface sits behind another proxy, every client
+behind that proxy shares its address.
+
 ## Customising logrotate settings
 
 By default, NPM rotates the access- and error logs weekly and keeps 4 and 10 log files respectively.

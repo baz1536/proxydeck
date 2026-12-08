@@ -1,13 +1,21 @@
 import { changeLocale, formatDateTime, getFlagCodeForLocale, getLocale, loadMessages } from "src/locale";
 import { getHelpFile } from "src/locale/src/HelpDoc";
 import * as zhTwHelp from "src/locale/src/HelpDoc/zh-tw";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("DateFormatter", () => {
 	// Keep a reference to the real Intl to restore later
 	const RealIntl = global.Intl;
 	const desiredTimeZone = "Europe/London";
-	const desiredLocale = "en-GB";
+
+	// Normalise ICU's narrow/no-break spaces so expectations stay readable
+	const fmt = (value: string | number, locale?: string) =>
+		formatDateTime(value, locale).replace(/[\u202f\u00a0]/g, " ");
+
+	const setBrowserLanguages = (languages: string[]) => {
+		vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
+		vi.spyOn(navigator, "language", "get").mockReturnValue(languages[0]);
+	};
 
 	beforeAll(() => {
 		// Ensure Node-based libs using TZ behave deterministically
@@ -17,10 +25,11 @@ describe("DateFormatter", () => {
 			// ignore if not available
 		}
 
-		// Mock Intl.DateTimeFormat so formatting is stable regardless of host
+		// Pin the time zone so results don't depend on the host, but keep the
+		// locale that was asked for, since choosing it is what's under test
 		const MockedDateTimeFormat = class extends RealIntl.DateTimeFormat {
-			constructor(_locales?: string | string[], options?: Intl.DateTimeFormatOptions) {
-				super(desiredLocale, {
+			constructor(locales?: string | string[], options?: Intl.DateTimeFormatOptions) {
+				super(locales, {
 					...options,
 					timeZone: desiredTimeZone,
 				});
@@ -33,45 +42,60 @@ describe("DateFormatter", () => {
 		};
 	});
 
+	beforeEach(() => {
+		setBrowserLanguages(["en-GB", "en"]);
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	afterAll(() => {
 		// Restore original Intl after tests
 		global.Intl = RealIntl;
 	});
 
 	it("format date from iso date", () => {
-		const value = "2024-01-01T00:00:00.000Z";
-		const text = formatDateTime(value);
-		expect(text).toBe("1 Jan 2024, 12:00:00 am");
+		expect(fmt("2024-01-01T00:00:00.000Z", "en")).toBe("1 Jan 2024, 00:00:00");
 	});
 
 	it("format date from unix timestamp number", () => {
-		const value = 1762476112;
-		const text = formatDateTime(value);
-		expect(text).toBe("7 Nov 2025, 12:41:52 am");
+		expect(fmt(1762476112, "en")).toBe("7 Nov 2025, 00:41:52");
 	});
 
 	it("format date from unix timestamp string", () => {
-		const value = "1762476112";
-		const text = formatDateTime(value);
-		expect(text).toBe("7 Nov 2025, 12:41:52 am");
+		expect(fmt("1762476112", "en")).toBe("7 Nov 2025, 00:41:52");
+	});
+
+	it("uses a UK browser's regional format for English", () => {
+		expect(fmt("2026-11-12T08:18:05.000Z", "en")).toBe("12 Nov 2026, 08:18:05");
+	});
+
+	it("uses a US browser's regional format for English", () => {
+		setBrowserLanguages(["en-US", "en"]);
+		expect(fmt("2026-11-12T08:18:05.000Z", "en")).toBe("Nov 12, 2026, 8:18:05 AM");
+	});
+
+	it("picks the first browser locale matching the UI language", () => {
+		setBrowserLanguages(["de-DE", "en-AU", "en-US"]);
+		expect(fmt("2026-11-12T08:18:05.000Z", "en")).toBe("12 Nov 2026, 8:18:05 am");
+	});
+
+	it("falls back to the UI locale when the browser has no matching region", () => {
+		setBrowserLanguages(["de-DE", "en"]);
+		expect(fmt("2026-11-12T08:18:05.000Z", "en")).toBe("Nov 12, 2026, 8:18:05 AM");
 	});
 
 	it("catch bad format from string", () => {
-		const value = "this is not a good date";
-		const text = formatDateTime(value);
-		expect(text).toBe("this is not a good date");
+		expect(formatDateTime("this is not a good date")).toBe("this is not a good date");
 	});
 
 	it("catch bad format from number", () => {
-		const value = -100;
-		const text = formatDateTime(value);
-		expect(text).toBe("-100");
+		expect(formatDateTime(-100)).toBe("-100");
 	});
 
 	it("catch bad format from number as string", () => {
-		const value = "-100";
-		const text = formatDateTime(value);
-		expect(text).toBe("-100");
+		expect(formatDateTime("-100")).toBe("-100");
 	});
 });
 

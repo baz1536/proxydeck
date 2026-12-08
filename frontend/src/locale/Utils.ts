@@ -29,19 +29,31 @@ const HOUR_CYCLE_BY_LANG: Record<string, "h12" | "h23"> = {
 	vi: "h23",
 };
 
+// The UI languages carry no region ("en", not "en-GB"), so on their own they
+// would format every English user's dates the US way. When the browser asks
+// for a regional variant of the same language, use that instead, so a UK
+// browser gets "12 Nov 2026, 08:18:05" rather than "Nov 12, 2026, 8:18:05 AM".
+const browserRegionalLocale = (lang: string): string | undefined => {
+	if (typeof navigator === "undefined") return undefined;
+	const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+	return preferred.find((l) => typeof l === "string" && l.includes("-") && l.slice(0, 2).toLowerCase() === lang);
+};
+
 const formatDateTime = (value: string | number, locale = "en-US"): string => {
 	const d = parseDate(value);
 	if (!d) return `${value}`;
 	const lang = (locale || "en").slice(0, 2);
-	const resolvedLocale = DATE_LOCALE_BY_LANG[lang] || locale;
-	const hourCycle = HOUR_CYCLE_BY_LANG[lang] || "h12";
+	const resolvedLocale = browserRegionalLocale(lang) || DATE_LOCALE_BY_LANG[lang] || locale;
+	// Only force the clock where the locale's own default is wrong; otherwise
+	// let it decide (24-hour for en-GB, 12-hour for en-US).
+	const hourCycle = HOUR_CYCLE_BY_LANG[lang];
 	try {
 		return intlFormat(
 			d,
 			{
 				dateStyle: "medium",
 				timeStyle: "medium",
-				hourCycle,
+				...(hourCycle ? { hourCycle } : {}),
 			} as IntlFormatFormatOptions,
 			{ locale: resolvedLocale },
 		);

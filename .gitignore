@@ -4,6 +4,7 @@
 ._*
 .vscode
 certbot-help.txt
+node_modules
 test/node_modules
 */node_modules
 docker/dev/dnsrouter-config.json.tmp
@@ -11,3 +12,8 @@ docker/dev/resolv.conf
 .claude
 test/__pycache__
 
+.github/.env
+PLAN-webhooks.md
+PLAN.md
+templates/
+security-review.md

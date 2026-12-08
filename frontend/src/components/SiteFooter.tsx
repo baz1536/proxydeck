@@ -1,6 +1,12 @@
 import { useCheckVersion, useHealth } from "src/hooks";
 import { T } from "src/locale";
 
+const FORK_REPO = "https://github.com/baz1536/proxydeck";
+const UPSTREAM_REPO = "https://github.com/NginxProxyManager/nginx-proxy-manager";
+
+// Fork release tags have no leading "v" (e.g. "2.17.1+fork.2") and "+" must be encoded in a URL path
+const releaseUrl = (version: string) => `${FORK_REPO}/releases/tag/${encodeURIComponent(version.replace(/^v/i, ""))}`;
+
 export function SiteFooter() {
 	const health = useHealth();
 	const { data: versionData } = useCheckVersion();
@@ -10,7 +16,8 @@ export function SiteFooter() {
 			return "";
 		}
 		const v = health.data.version;
-		return `v${v.major}.${v.minor}.${v.revision}`;
+		const core = `v${v.major}.${v.minor}.${v.revision}`;
+		return v.build ? `${core}+${v.build}` : core;
 	};
 
 	return (
@@ -20,13 +27,8 @@ export function SiteFooter() {
 					<div className="col-lg-auto ms-lg-auto">
 						<ul className="list-inline list-inline-dots mb-0">
 							<li className="list-inline-item">
-								<a
-									href="https://github.com/NginxProxyManager/nginx-proxy-manager"
-									target="_blank"
-									className="link-secondary"
-									rel="noopener"
-								>
-									<T id="footer.github-fork" />
+								<a href={FORK_REPO} target="_blank" className="link-secondary" rel="noopener">
+									<T id="footer.source" />
 								</a>
 							</li>
 						</ul>
@@ -35,6 +37,15 @@ export function SiteFooter() {
 						<ul className="list-inline list-inline-dots mb-0">
 							<li className="list-inline-item">
 								© 2026{" "}
+								<a href={FORK_REPO} rel="noreferrer" target="_blank" className="link-secondary">
+									baz1536
+								</a>
+							</li>
+							<li className="list-inline-item">
+								<a href={UPSTREAM_REPO} rel="noreferrer" target="_blank" className="link-secondary">
+									<T id="footer.fork-of" data={{ upstream: "Nginx Proxy Manager" }} />
+								</a>{" "}
+								©{" "}
 								<a href="https://jc21.com" rel="noreferrer" target="_blank" className="link-secondary">
 									jc21.com
 								</a>
@@ -47,7 +58,7 @@ export function SiteFooter() {
 							</li>
 							<li className="list-inline-item">
 								<a
-									href={`https://github.com/NginxProxyManager/nginx-proxy-manager/releases/tag/${getVersion()}`}
+									href={releaseUrl(getVersion())}
 									className="link-secondary"
 									target="_blank"
 									rel="noopener"
@@ -59,7 +70,7 @@ export function SiteFooter() {
 							{versionData?.updateAvailable && versionData?.latest && (
 								<li className="list-inline-item">
 									<a
-										href={`https://github.com/NginxProxyManager/nginx-proxy-manager/releases/tag/${versionData.latest}`}
+										href={releaseUrl(versionData.latest)}
 										className="link-warning fw-bold"
 										target="_blank"
 										rel="noopener"

@@ -293,6 +293,9 @@
 	"column.incoming-port": {
 		"defaultMessage": "Sisendport"
 	},
+	"column.issued": {
+		"defaultMessage": "Väljastatud"
+	},
 	"column.name": {
 		"defaultMessage": "Nimi"
 	},
@@ -334,6 +337,27 @@
 	},
 	"dashboard": {
 		"defaultMessage": "Töölaud"
+	},
+	"dashboard.cert-expired": {
+		"defaultMessage": "Aegunud"
+	},
+	"dashboard.cert-expiring-soon": {
+		"defaultMessage": "Aegub 30 päeva jooksul"
+	},
+	"dashboard.cert-ok": {
+		"defaultMessage": "Kehtiv"
+	},
+	"dashboard.cert-overview": {
+		"defaultMessage": "Sertifikaatide aegumine"
+	},
+	"dashboard.domains-by-base": {
+		"defaultMessage": "Domeenid põhidomeenide kaupa"
+	},
+	"dashboard.no-data": {
+		"defaultMessage": "Andmed puuduvad"
+	},
+	"dashboard.total-domains": {
+		"defaultMessage": "{count} domeeni {groups} põhidomeeni all"
 	},
 	"dead-host": {
 		"defaultMessage": "404-host"
@@ -434,8 +458,14 @@
 	"expires.on": {
 		"defaultMessage": "Aegub: {date}"
 	},
+	"footer.fork-of": {
+		"defaultMessage": "{upstream} haru"
+	},
 	"footer.github-fork": {
 		"defaultMessage": "Tee GitHubis fork"
+	},
+	"footer.source": {
+		"defaultMessage": "Lähtekood GitHubis"
 	},
 	"form.unsaved-changes": {
 		"defaultMessage": "Sul on salvestamata muudatusi. Kas oled kindel, et soovid need tühistada?"
@@ -623,6 +653,9 @@
 	"object.event.updated": {
 		"defaultMessage": "Muudetud: {object}"
 	},
+	"object.event.webhook-fired": {
+		"defaultMessage": "Veebikonks käivitatud"
+	},
 	"offline": {
 		"defaultMessage": "Maas"
 	},
@@ -757,6 +790,42 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Ümbersuunamine"
+	},
+	"settings.domain-grouping-level": {
+		"defaultMessage": "Domeenide rühmitamine"
+	},
+	"settings.domain-grouping-level.description": {
+		"defaultMessage": "Mitut domeeninime lõpuosa kasutatakse hostide rühmitamiseks töölaual"
+	},
+	"settings.webhooks": {
+		"defaultMessage": "Veebikonksud"
+	},
+	"settings.webhooks.events": {
+		"defaultMessage": "Käivita sündmuste korral"
+	},
+	"settings.webhooks.header-key": {
+		"defaultMessage": "Päise nimi"
+	},
+	"settings.webhooks.header-key.description": {
+		"defaultMessage": "Valikuline. Kohandatud päis, mis saadetakse koos veebikonksu päringuga, nt autentimiseks."
+	},
+	"settings.webhooks.header-value": {
+		"defaultMessage": "Päise väärtus"
+	},
+	"settings.webhooks.instance-name": {
+		"defaultMessage": "Eksemplari nimi"
+	},
+	"settings.webhooks.instance-name.description": {
+		"defaultMessage": "Valikuline. Tuvastab selle eksemplari veebikonksu väljal \"source\"; kasulik, kui mitu eksemplari kasutavad samu domeeninimesid."
+	},
+	"settings.webhooks.test": {
+		"defaultMessage": "Testi"
+	},
+	"settings.webhooks.url": {
+		"defaultMessage": "Veebikonksu URL"
+	},
+	"settings.webhooks.url.description": {
+		"defaultMessage": "URL, millele teatatakse sertifikaadi väljastamisest, uuendamisest või tõrkest. Keelamiseks jäta tühjaks."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Alustuseks loo endale administraatori konto."

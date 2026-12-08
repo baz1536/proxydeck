@@ -299,6 +299,11 @@
 				"$ref": "./paths/settings/settingID/put.json"
 			}
 		},
+		"/settings/certificate-webhook/test": {
+			"post": {
+				"$ref": "./paths/settings/certificate-webhook/test/post.json"
+			}
+		},
 		"/tokens": {
 			"get": {
 				"$ref": "./paths/tokens/get.json"

@@ -7,7 +7,6 @@ import {
 	CertificateFormatter,
 	DomainsFormatter,
 	EmptyData,
-	GravatarFormatter,
 	HasPermission,
 	TrueFalseFormatter,
 } from "src/components";
@@ -39,17 +38,6 @@ export default function Table({
 	const columnHelper = createColumnHelper<Features, ProxyHost>();
 	const columns = useMemo(
 		() => [
-			columnHelper.accessor((row: any) => row.owner, {
-				id: "owner",
-				enableSorting: false,
-				cell: (info: any) => {
-					const value = info.getValue();
-					return <GravatarFormatter url={value ? value.avatar : ""} name={value ? value.name : ""} />;
-				},
-				meta: {
-					className: "w-1",
-				},
-			}),
 			columnHelper.accessor((row: any) => row, {
 				id: "domainNames",
 				header: intl.formatMessage({ id: "column.source" }),

@@ -6,13 +6,30 @@ import { isDebugMode } from "./lib/config.js";
 import cors from "./lib/express/cors.js";
 import jwt from "./lib/express/jwt.js";
 import { debug, express as logger } from "./logger.js";
+import pjson from "./package.json" with { type: "json" };
 import mainRoutes from "./routes/main.js";
 
 /**
  * App
  */
 const app = express();
-app.use(fileUpload());
+
+/**
+ * Health Check
+ * No auth, no other middleware - must always be reachable for the Docker healthcheck.
+ * GET /health
+ */
+app.get("/health", (_req, res) => {
+	res.status(200).send({
+		status: "ok",
+		name: pjson.name,
+		version: pjson.version,
+		timestamp: new Date().toISOString(),
+	});
+});
+
+// Runs before auth, and only certificate files come through here
+app.use(fileUpload({ limits: { fileSize: 5 * 1024 * 1024 }, abortOnLimit: true }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
@@ -24,7 +41,8 @@ app.use(compression());
  */
 
 app.disable("x-powered-by");
-app.enable("trust proxy", ["loopback", "linklocal", "uniquelocal"]);
+// Only the bundled nginx talks to the backend, and it sets X-Forwarded-For itself
+app.set("trust proxy", "loopback");
 app.enable("strict routing");
 
 // pretty print JSON when not live
@@ -47,6 +65,8 @@ app.use((_, res, next) => {
 		"X-XSS-Protection": "1; mode=block",
 		"X-Content-Type-Options": "nosniff",
 		"X-Frame-Options": x_frame_options,
+		"Content-Security-Policy": "default-src 'none'",
+		"Referrer-Policy": "no-referrer",
 		"Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
 		Pragma: "no-cache",
 		Expires: 0,
@@ -59,7 +79,7 @@ app.use("/", mainRoutes);
 
 // production error handler
 // no stacktraces leaked to user
-app.use((err, req, res, _) => {
+app.use((err, _req, res, _) => {
 	const payload = {
 		error: {
 			code: err.status || 500,
@@ -71,7 +91,7 @@ app.use((err, req, res, _) => {
 		payload.error.message_i18n = err.message_i18n;
 	}
 
-	if (isDebugMode() || (req.baseUrl + req.path).includes("nginx/certificates")) {
+	if (isDebugMode()) {
 		payload.debug = {
 			stack: typeof err.stack !== "undefined" && err.stack ? err.stack.split("\n") : null,
 			previous: err.previous,

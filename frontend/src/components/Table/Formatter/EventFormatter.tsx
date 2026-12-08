@@ -16,7 +16,12 @@ const getEventValue = (event: AuditLog) => {
 		case "stream":
 			return event.meta?.incomingPort || "N/A";
 		case "certificate":
+			if (event.action === "webhook-fired") {
+				return `${event.meta?.eventType} → ${event.meta?.url} (HTTP ${event.meta?.httpStatus})`;
+			}
 			return event.meta?.domainNames?.join(", ") || event.meta?.niceName || "N/A";
+		case "certificate-webhook":
+			return `${event.meta?.eventType} → ${event.meta?.url} (HTTP ${event.meta?.httpStatus})`;
 		default:
 			return `UNKNOWN EVENT TYPE: ${event.objectType}`;
 	}
@@ -57,6 +62,9 @@ const getIcon = (row: AuditLog) => {
 			break;
 		case "certificate":
 			ico = <IconShield size={16} className={c} />;
+			break;
+		case "certificate-webhook":
+			ico = <IconBolt size={16} className={c} />;
 			break;
 	}
 

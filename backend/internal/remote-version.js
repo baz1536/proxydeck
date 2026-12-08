@@ -3,7 +3,9 @@ import { ProxyAgent } from "proxy-agent";
 import { debug, remoteVersion as logger } from "../logger.js";
 import pjson from "../package.json" with { type: "json" };
 
-const VERSION_URL = "https://api.github.com/repos/NginxProxyManager/nginx-proxy-manager/releases/latest";
+// This fork publishes its own releases (tags like "2.17.1+fork.2"), so check those rather than upstream's.
+// Upstream releases won't include the fork's features, so offering them as an "update" would be wrong.
+const VERSION_URL = "https://api.github.com/repos/baz1536/proxydeck/releases/latest";
 
 const internalRemoteVersion = {
 	cache_timeout: 1000 * 60 * 15, // 15 minutes
@@ -29,8 +31,7 @@ const internalRemoteVersion = {
 		}
 
 		const latestVersion = internalRemoteVersion.last_result.tag_name;
-		const version = pjson.version.split("-").shift().split(".");
-		const currentVersion = `v${version[0]}.${version[1]}.${version[2]}`;
+		const currentVersion = `v${pjson.version.split("-").shift()}`;
 		return {
 			current: currentVersion,
 			latest: latestVersion,
@@ -41,7 +42,7 @@ const internalRemoteVersion = {
 	fetchUrl: (url) => {
 		const agent = new ProxyAgent();
 		const headers = {
-			"User-Agent": `NginxProxyManager v${pjson.version}`,
+			"User-Agent": `ProxyDeck v${pjson.version}`,
 		};
 
 		return new Promise((resolve, reject) => {
@@ -63,19 +64,26 @@ const internalRemoteVersion = {
 		});
 	},
 
+	/**
+	 * Parse "v2.17.1+fork.2" / "2.17.1" into [major, minor, revision, fork]. Prerelease
+	 * suffixes (-beta) are ignored; a missing fork number counts as 0.
+	 * @param {string} version
+	 * @return {number[]}
+	 */
+	parseVersion: (version) => {
+		const [core, build = ""] = String(version).trim().replace(/^v/i, "").split("-")[0].split("+");
+		const parts = core.split(".").map((n) => Number.parseInt(n, 10) || 0);
+		const fork = /^fork\.(\d+)$/i.exec(build);
+		return [parts[0] || 0, parts[1] || 0, parts[2] || 0, fork ? Number.parseInt(fork[1], 10) : 0];
+	},
+
 	compareVersions: (current, latest) => {
-		const cleanCurrent = current.replace(/^v/, "");
-		const cleanLatest = latest.replace(/^v/, "");
+		const currentParts = internalRemoteVersion.parseVersion(current);
+		const latestParts = internalRemoteVersion.parseVersion(latest);
 
-		const currentParts = cleanCurrent.split(".").map(Number);
-		const latestParts = cleanLatest.split(".").map(Number);
-
-		for (let i = 0; i < Math.max(currentParts.length, latestParts.length); i++) {
-			const curr = currentParts[i] || 0;
-			const lat = latestParts[i] || 0;
-
-			if (lat > curr) return true;
-			if (lat < curr) return false;
+		for (let i = 0; i < currentParts.length; i++) {
+			if (latestParts[i] > currentParts[i]) return true;
+			if (latestParts[i] < currentParts[i]) return false;
 		}
 		return false;
 	},

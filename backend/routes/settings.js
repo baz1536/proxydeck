@@ -98,4 +98,35 @@ router
 		}
 	});
 
+/**
+ * Test webhook
+ *
+ * /api/settings/certificate-webhook/test
+ */
+router
+	.route("/certificate-webhook/test")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+
+	/**
+	 * POST /api/settings/certificate-webhook/test
+	 *
+	 * Fire a test payload at the given webhook url/headers
+	 */
+	.post(async (req, res, next) => {
+		try {
+			const payload = await apiValidator(
+				getValidationSchema("/settings/certificate-webhook/test", "post"),
+				req.body,
+			);
+			const result = await internalSetting.testWebhook(res.locals.access, payload);
+			res.status(200).send(result);
+		} catch (err) {
+			debug(logger, `${req.method.toUpperCase()} ${req.path}: ${err}`);
+			next(err);
+		}
+	});
+
 export default router;

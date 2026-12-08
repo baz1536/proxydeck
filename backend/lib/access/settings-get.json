@@ -2,6 +2,23 @@
 	"anyOf": [
 		{
 			"$ref": "roles#/definitions/admin"
+		},
+		{
+			"type": "object",
+			"required": ["data", "scope"],
+			"properties": {
+				"data": {
+					"type": "string",
+					"enum": ["domain-grouping-level"]
+				},
+				"scope": {
+					"type": "array",
+					"contains": {
+						"type": "string",
+						"pattern": "^user$"
+					}
+				}
+			}
 		}
 	]
 }

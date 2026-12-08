@@ -1,12 +1,16 @@
 import { IconArrowsCross, IconBolt, IconBoltOff, IconDisc } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import { HasPermission } from "src/components";
-import { useHostReport } from "src/hooks";
+import { useCertificates, useHostReport, useProxyHosts } from "src/hooks";
 import { T } from "src/locale";
 import { DEAD_HOSTS, PROXY_HOSTS, REDIRECTION_HOSTS, STREAMS, VIEW } from "src/modules/Permissions";
+import CertificateExpiryOverview from "./CertificateExpiryOverview";
+import DomainsByBaseDomain from "./DomainsByBaseDomain";
 
 const Dashboard = () => {
 	const { data: hostReport } = useHostReport();
+	const { data: proxyHosts } = useProxyHosts();
+	const { data: certificates } = useCertificates();
 	const navigate = useNavigate();
 
 	return (
@@ -123,6 +127,14 @@ const Dashboard = () => {
 							</div>
 						</HasPermission>
 					</div>
+				</div>
+				<HasPermission section={PROXY_HOSTS} permission={VIEW} hideError>
+					<div className="col-12 col-lg-6">
+						<DomainsByBaseDomain hosts={proxyHosts ?? []} />
+					</div>
+				</HasPermission>
+				<div className="col-12 col-lg-6">
+					<CertificateExpiryOverview certificates={certificates ?? []} />
 				</div>
 			</div>
 		</div>

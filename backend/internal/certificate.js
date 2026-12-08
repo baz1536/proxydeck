@@ -13,6 +13,7 @@ import error from "../lib/error.js";
 import utils from "../lib/utils.js";
 import { debug, ssl as logger } from "../logger.js";
 import certificateModel from "../models/certificate.js";
+import settingModel from "../models/setting.js";
 import tokenModel from "../models/token.js";
 import userModel from "../models/user.js";
 import internalAuditLog from "./audit-log.js";
@@ -190,6 +191,113 @@ const internalCertificate = {
 	intervalProcessing: false,
 	renewBeforeExpirationBy: [30, "days"],
 
+	/**
+	 * Certbot refuses concurrent invocations ("Another instance of Certbot is
+	 * already running"). processExpiringHosts already serializes renewals via
+	 * its own promise chain; this queue extends the same serialization to
+	 * certbot calls triggered directly from create()/renew() so the two
+	 * sources can't collide with each other either.
+	 */
+	certbotQueue: Promise.resolve(),
+
+	/**
+	 * @param   {Function}  task  an async function that invokes certbot
+	 * @returns {Promise}
+	 */
+	queueCertbotTask: (task) => {
+		const result = internalCertificate.certbotQueue.then(task);
+		// Swallow errors here so one failed task doesn't wedge the queue for
+		// everyone after it; the real error still propagates via `result`.
+		internalCertificate.certbotQueue = result.catch(() => {});
+		return result;
+	},
+
+	/**
+	 * @param   {Error}  err
+	 * @returns {Boolean}
+	 */
+	isCertbotLockError: (err) => {
+		const text = `${err?.message || ""}`;
+		return /another instance of certbot is already running/i.test(text);
+	},
+
+	/**
+	 * Fires a notification to the configured webhook URL, if any. Never
+	 * throws - a webhook endpoint outage or misconfiguration must not affect certificate
+	 * issuance/renewal.
+	 *
+	 * @param   {String}  eventType      "certificate.issued" | "certificate.renewed" | "certificate.failed"
+	 * @param   {Object}  certificate
+	 * @param   {Error}   [err]
+	 * @returns {Promise}
+	 */
+	notifyWebhook: async (eventType, certificate, err) => {
+		try {
+			const setting = await settingModel.query().where("id", "certificate-webhook").first();
+			if (!setting?.value) {
+				return;
+			}
+
+			const enabledEvents = setting.meta?.events || ["certificate.issued", "certificate.renewed", "certificate.failed"];
+			if (!enabledEvents.includes(eventType)) {
+				return;
+			}
+
+			const headers = { "Content-Type": "application/json" };
+			if (setting.meta?.header_key && setting.meta?.header_value) {
+				headers[setting.meta.header_key] = setting.meta.header_value;
+			}
+
+			const controller = new AbortController();
+			const timeout = setTimeout(() => controller.abort(), 10000);
+
+			const now = new Date();
+			const tz = process.env.TZ || "UTC";
+			const payload = {
+				eventType,
+				timestamp: now.toISOString(),
+				timestampHuman: now.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: tz }),
+				source: setting.meta?.instance_name || "nginx-proxy-manager",
+				data: {
+					certificateId: certificate.id,
+					domainNames: certificate.domain_names,
+					provider: certificate.provider,
+					error: err?.message,
+				},
+			};
+
+			let httpStatus;
+			try {
+				const res = await fetch(setting.value, {
+					method: "POST",
+					headers,
+					body: JSON.stringify(payload),
+					signal: controller.signal,
+				});
+				httpStatus = res.status;
+				if (!res.ok) {
+					logger.warn(`webhook returned HTTP ${res.status}`);
+				}
+			} finally {
+				clearTimeout(timeout);
+			}
+
+			await internalAuditLog.add({ token: { getUserId: () => 1 } }, {
+				action: "webhook-fired",
+				object_type: "certificate",
+				object_id: certificate.id,
+				meta: {
+					eventType,
+					url: setting.value,
+					domainNames: certificate.domain_names,
+					httpStatus,
+				},
+			});
+		} catch (notifyErr) {
+			logger.warn(`Failed to notify webhook: ${notifyErr.message}`);
+		}
+	},
+
 	initTimer: () => {
 		logger.info("Let's Encrypt Renewal Timer initialized");
 		internalCertificate.interval = setInterval(
@@ -318,7 +426,9 @@ const internalCertificate = {
 					try {
 						await internalNginx.reload();
 						// 4. Request cert
-						await internalCertificate.requestLetsEncryptSslWithDnsChallenge(certificate, user.email);
+						await internalCertificate.queueCertbotTask(() =>
+							internalCertificate.requestLetsEncryptSslWithDnsChallenge(certificate, user.email),
+						);
 						await internalNginx.reload();
 						// 6. Re-instate previously disabled hosts
 						await internalCertificate.enableInUseHosts(inUseResult);
@@ -326,6 +436,12 @@ const internalCertificate = {
 						// In the event of failure, revert things and throw err back
 						await internalCertificate.enableInUseHosts(inUseResult);
 						await internalNginx.reload();
+						await internalCertificate.notifyWebhook("certificate.failed", certificate, err);
+						if (internalCertificate.isCertbotLockError(err)) {
+							throw new error.ValidationError(
+								"Another certificate operation is already in progress, please wait and try again",
+							);
+						}
 						throw err;
 					}
 				} else {
@@ -335,7 +451,9 @@ const internalCertificate = {
 						await internalNginx.reload();
 						setTimeout(() => {}, 5000);
 						// 4. Request cert
-						await internalCertificate.requestLetsEncryptSsl(certificate, user.email);
+						await internalCertificate.queueCertbotTask(() =>
+							internalCertificate.requestLetsEncryptSsl(certificate, user.email),
+						);
 						// 5. Remove LE config
 						await internalNginx.deleteLetsEncryptRequestConfig(certificate);
 						await internalNginx.reload();
@@ -346,6 +464,12 @@ const internalCertificate = {
 						await internalNginx.deleteLetsEncryptRequestConfig(certificate);
 						await internalCertificate.enableInUseHosts(inUseResult);
 						await internalNginx.reload();
+						await internalCertificate.notifyWebhook("certificate.failed", certificate, err);
+						if (internalCertificate.isCertbotLockError(err)) {
+							throw new error.ValidationError(
+								"Another certificate operation is already in progress, please wait and try again",
+							);
+						}
 						throw err;
 					}
 				}
@@ -369,17 +493,20 @@ const internalCertificate = {
 					});
 
 					await internalCertificate.addCreatedAuditLog(access, certificate.id, savedRow);
+					await internalCertificate.notifyWebhook("certificate.issued", savedRow);
 
 					return savedRow;
 				} catch (err) {
 					// Delete the certificate from the database if it was not created successfully
 					await certificateModel.query().deleteById(certificate.id);
+					await internalCertificate.notifyWebhook("certificate.failed", certificate, err);
 					throw err;
 				}
 			}
 		} catch (err) {
 			// Delete the certificate here. This is a hard delete, since it never existed properly
 			await certificateModel.query().deleteById(certificate.id);
+			await internalCertificate.notifyWebhook("certificate.failed", certificate, err);
 			throw err;
 		}
 
@@ -503,7 +630,8 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	download: async (access, data) => {
-		await access.can("certificates:get", data);
+		// The zip holds privkey.pem, so viewing a certificate is not enough to take a copy of it.
+		await access.can("certificates:update", data.id);
 		const certificate = await internalCertificate.get(access, data);
 		if (certificate.provider === "letsencrypt") {
 			const zipDirectory = internalCertificate.getLiveCertPath(data.id);
@@ -707,7 +835,7 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	writeCustomCert: async (certificate) => {
-		logger.info("Writing Custom Certificate:", certificate);
+		logger.info("Writing Custom Certificate:", certificate.id);
 
 		const dir = `/data/custom_ssl/npm-${certificate.id}`;
 
@@ -1192,14 +1320,25 @@ const internalCertificate = {
 				? internalCertificate.renewLetsEncryptSslWithDnsChallenge
 				: internalCertificate.renewLetsEncryptSsl;
 
-			await renewMethod(certificate);
+			try {
+				await internalCertificate.queueCertbotTask(() => renewMethod(certificate));
+			} catch (err) {
+				await internalCertificate.notifyWebhook("certificate.failed", certificate, err);
+				if (internalCertificate.isCertbotLockError(err)) {
+					throw new error.ValidationError(
+						"Another certificate operation is already in progress, please wait and try again",
+					);
+				}
+				throw err;
+			}
 			const certInfo = await internalCertificate.getCertificateInfoFromFile(
 				`${internalCertificate.getLiveCertPath(certificate.id)}/fullchain.pem`,
 			);
 
-			const updatedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
+			const renewedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
 				expires_on: moment(certInfo.dates.to, "X").format("YYYY-MM-DD HH:mm:ss"),
 			});
+			const updatedCertificate = utils.omitRow(omissions())(renewedCertificate);
 
 			// Add to audit log
 			await internalAuditLog.add(access, {
@@ -1215,6 +1354,8 @@ const internalCertificate = {
 			if (reload) {
 				await internalCertificate.reloadAfterRenew();
 			}
+
+			await internalCertificate.notifyWebhook("certificate.renewed", updatedCertificate);
 
 			return updatedCertificate;
 		}

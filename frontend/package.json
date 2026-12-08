@@ -1,6 +1,6 @@
 {
 	"name": "nginx-proxy-manager",
-	"version": "2.0.0",
+	"version": "2.17.1+fork.1",
 	"type": "module",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"license": "MIT",
@@ -39,6 +39,16 @@
 		"react-select": "^5.10.2",
 		"react-toastify": "^11.2.0",
 		"rooks": "^9.9.0"
+	},
+	"resolutions": {
+		"immutable": "^5.1.8",
+		"postcss": "^8.5.25",
+		"ws": "^8.21.0",
+		"nanoid": "^3.3.18",
+		"decode-uri-component": "^0.5.1",
+		"source-map-js": "^1.2.2",
+		"solid-js": "^1.9.18",
+		"vite": "^8.3.3"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.6",
