@@ -1,6 +1,6 @@
 {
 	"name": "proxydeck",
-	"version": "2.17.1+fork.2",
+	"version": "2.17.1+fork.3",
 	"type": "module",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"contributors": [
@@ -46,7 +46,7 @@
 	"resolutions": {
 		"immutable": "^5.1.8",
 		"postcss": "^8.5.25",
-		"ws": "^8.21.0",
+		"ws": "^8.23.0",
 		"nanoid": "^3.3.18",
 		"decode-uri-component": "^0.5.1",
 		"source-map-js": "^1.2.2",
