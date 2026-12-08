@@ -1,6 +1,6 @@
 {
 	"name": "proxydeck",
-	"version": "2.17.1+fork.2",
+	"version": "2.17.1+fork.3",
 	"description": "ProxyDeck: a fork of Nginx Proxy Manager",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"contributors": [
@@ -51,13 +51,13 @@
 		"nodemon": "^3.1.14"
 	},
 	"resolutions": {
-		"tar": "^7.5.21",
+		"tar": "^8.1.5",
 		"brace-expansion": "^5.0.9",
 		"fast-uri": "^4.2.3",
 		"ip-address": "^10.7.4",
 		"body-parser": "^2.4.0",
 		"basic-ftp": "^6.2.5",
-		"minimatch": "^11.0.4",
+		"minimatch": "^11.0.10",
 		"proxy-addr": "^2.0.8",
 		"qs": "^6.16.1",
 		"**/node-gyp/undici": "^6.29.1",
