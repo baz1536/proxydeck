@@ -47,7 +47,7 @@ ProxyDeck uses the same data layout as Nginx Proxy Manager 2.17. To switch, chan
 | Tag | Meaning |
 | --- | --- |
 | `latest` | Most recent release |
-| `2.17.1-fork.1` | Fork release 1 based on upstream v2.17.1 |
+| `2.17.1-fork.2` | Fork release 2 based on upstream v2.17.1 |
 
 Versions follow upstream with a fork number. Docker tags can't contain `+`, so the GitHub release `2.17.1+fork.1` is tagged `2.17.1-fork.1` here. Images are built for `linux/amd64` and `linux/arm64`.
 

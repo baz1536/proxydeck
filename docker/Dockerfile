@@ -3,9 +3,14 @@
 
 # This file assumes that the frontend has been built using ./scripts/frontend-build
 
+# Build targets:
+# - default (last stage): the published image. It does NOT trust the test CA.
+# - ci: the same image plus upstream's test root CA, for the CI test stack only
+#   (docker-compose.ci.yml points REQUESTS_CA_BUNDLE at it). Never publish it.
+
 ARG BASE_IMAGE=nginxproxymanager/nginx-full:certbot-node
 FROM nginxproxymanager/testca AS testca
-FROM $BASE_IMAGE
+FROM $BASE_IMAGE AS production
 
 ARG TARGETPLATFORM
 ARG BUILD_VERSION
@@ -48,11 +53,6 @@ COPY docker/rootfs /
 COPY LICENSE /LICENSE
 COPY LICENSE /usr/share/doc/proxydeck/LICENSE
 
-# Copy test CA cert for use in container and add to trusted certs from a self-signed CA
-COPY --from=testca /home/step/certs/root_ca.crt /etc/ssl/certs/NginxProxyManager.crt
-WORKDIR /etc/ssl/certs
-RUN ln -s NginxProxyManager.crt 1d0e3f10.0 && update-ca-certificates
-
 WORKDIR /app
 RUN yarn install \
 	&& yarn cache clean
@@ -64,7 +64,9 @@ RUN rm -rf /etc/s6-overlay/s6-rc.d/user/contents.d/frontend /etc/nginx/conf.d/de
 VOLUME [ "/data" ]
 ENTRYPOINT [ "/init" ]
 
-LABEL org.label-schema.schema-version="1.0" \
+# maintainer overrides the base image's label, which names upstream's author
+LABEL maintainer="baz1536" \
+	org.label-schema.schema-version="1.0" \
 	org.label-schema.license="MIT" \
 	org.label-schema.name="proxydeck" \
 	org.label-schema.description="ProxyDeck: an unofficial fork of Nginx Proxy Manager (MIT). Not affiliated with or endorsed by the upstream project." \
@@ -74,4 +76,16 @@ LABEL org.label-schema.schema-version="1.0" \
 	org.opencontainers.image.title="proxydeck" \
 	org.opencontainers.image.description="ProxyDeck: an unofficial fork of Nginx Proxy Manager (MIT)" \
 	org.opencontainers.image.licenses="MIT" \
-	org.opencontainers.image.source="https://github.com/baz1536/proxydeck"
+	org.opencontainers.image.source="https://github.com/baz1536/proxydeck" \
+	org.opencontainers.image.authors="baz1536"
+
+# CI-only target: trust upstream's test CA so the CI stack can use its local ACME server.
+# The CA's private key is not secret, so this must never be the published image.
+FROM production AS ci
+COPY --from=testca /home/step/certs/root_ca.crt /etc/ssl/certs/NginxProxyManager.crt
+WORKDIR /etc/ssl/certs
+RUN ln -s NginxProxyManager.crt 1d0e3f10.0 && update-ca-certificates
+WORKDIR /app
+
+# Published image: the default target, so plain builds never include the test CA
+FROM production

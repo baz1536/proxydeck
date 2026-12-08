@@ -76,16 +76,16 @@ jobs:
           short-description: "ProxyDeck: unofficial fork of Nginx Proxy Manager (MIT) with a dashboard, cert expiry and audit logs"
           readme-filepath: ./docker/DOCKERHUB.md
 
-      - name: Deploy via Portainer API (primary host)
+      - name: Deploy via Portainer API (Buddy)
         env:
           PORTAINER_URL: ${{ secrets.PORTAINER_URL }}
           PORTAINER_API_KEY: ${{ secrets.PORTAINER_API_KEY }}
-          STACK_ID: ${{ vars.PORTAINER_STACK_ID_PRIMARY }}
-          ENDPOINT_ID: ${{ vars.PORTAINER_ENDPOINT_ID_PRIMARY }}
+          STACK_ID: ${{ vars.PORTAINER_STACK_ID_BUDDY }}
+          ENDPOINT_ID: ${{ vars.PORTAINER_ENDPOINT_ID_BUDDY }}
         run: |
           STACK_FILE=$(curl -sf "$PORTAINER_URL/api/stacks/$STACK_ID/file" \
             -H "X-API-Key: $PORTAINER_API_KEY" | jq -r '.StackFileContent')
-          # Redeploying this stack recreates the nginx-proxy-manager container, which
+          # Redeploying this stack recreates the ProxyDeck container, which
           # Portainer's own connection may route through — the PUT can
           # legitimately never receive a response because the container it's replacing
           # drops mid-request. Fire the request but don't fail the job on connection loss.
@@ -96,14 +96,14 @@ jobs:
             -o /dev/null -w "Portainer PUT HTTP %{http_code}\n" \
             || echo "PUT connection dropped (expected — this stack fronts Portainer's own traffic) — continuing"
 
-      - name: Deploy via Portainer API (secondary host)
+      - name: Deploy via Portainer API (MacBook Air)
         env:
           PORTAINER_URL: ${{ secrets.PORTAINER_URL }}
           PORTAINER_API_KEY: ${{ secrets.PORTAINER_API_KEY }}
-          STACK_ID: ${{ vars.PORTAINER_STACK_ID_SECONDARY }}
-          ENDPOINT_ID: ${{ vars.PORTAINER_ENDPOINT_ID_SECONDARY }}
+          STACK_ID: ${{ vars.PORTAINER_STACK_ID_MACBOOK_AIR }}
+          ENDPOINT_ID: ${{ vars.PORTAINER_ENDPOINT_ID_MACBOOK_AIR }}
         run: |
-          # Unlike the primary host, this stack does not front Portainer's own traffic, so a
+          # Unlike Buddy, this stack does not front Portainer's own traffic, so a
           # dropped connection here is a real transient failure — retry instead of
           # silently swallowing it. Wrap the stack-file fetch too, not just the PUT.
           STACK_FILE=""

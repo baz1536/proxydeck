@@ -1,8 +1,11 @@
 {
-	"name": "nginx-proxy-manager",
-	"version": "2.17.1+fork.1",
-	"description": "A beautiful interface for creating Nginx endpoints",
+	"name": "proxydeck",
+	"version": "2.17.1+fork.2",
+	"description": "ProxyDeck: a fork of Nginx Proxy Manager",
 	"author": "Jamie Curnow <jc@jc21.com>",
+	"contributors": [
+		"baz1536"
+	],
 	"license": "MIT",
 	"main": "index.js",
 	"type": "module",

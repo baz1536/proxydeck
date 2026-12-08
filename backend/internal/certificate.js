@@ -257,7 +257,7 @@ const internalCertificate = {
 				eventType,
 				timestamp: now.toISOString(),
 				timestampHuman: now.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: tz }),
-				source: setting.meta?.instance_name || "nginx-proxy-manager",
+				source: setting.meta?.instance_name || "proxydeck",
 				data: {
 					certificateId: certificate.id,
 					domainNames: certificate.domain_names,

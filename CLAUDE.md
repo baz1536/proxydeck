@@ -73,6 +73,12 @@ This repo and its Actions logs are public.
 - Keep the attribution: `LICENSE` keeps the original MIT line plus the fork's line, the
   image ships it at `/LICENSE`, and the footer credits Nginx Proxy Manager and jc21.
 - `README.md` opens with a fork notice above upstream's README. Keep it at the top.
+- **Never publish the `ci` Dockerfile target.** It trusts upstream's test root CA
+  (`NginxProxyManager.crt`), whose private key isn't secret. The default target, which is
+  what the release workflow builds, must not contain it. Upstream merges may add it back:
+  check after each merge.
+- The `maintainer` label is overridden in the Dockerfile because the base image names
+  upstream's author.
 
 ## Merging a new upstream release
 

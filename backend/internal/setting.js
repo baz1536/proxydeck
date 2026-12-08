@@ -153,9 +153,9 @@ const internalSetting = {
 			eventType: "test",
 			timestamp: now.toISOString(),
 			timestampHuman: now.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: tz }),
-			source: data.instance_name || "nginx-proxy-manager",
+			source: data.instance_name || "proxydeck",
 			data: {
-				message: "This is a test webhook from Nginx Proxy Manager",
+				message: "This is a test webhook from ProxyDeck",
 			},
 		};
 
