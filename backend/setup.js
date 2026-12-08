@@ -1,4 +1,5 @@
 import { installPlugins } from "./lib/certbot.js";
+import { logrotateConfigPath } from "./lib/logrotate.js";
 import utils from "./lib/utils.js";
 import { setup as logger } from "./logger.js";
 import authModel from "./models/auth.js";
@@ -136,7 +137,7 @@ const setupLogrotation = () => {
 
 	const runLogrotate = async () => {
 		try {
-			await utils.exec("logrotate /etc/logrotate.d/nginx-proxy-manager");
+			await utils.execFile("logrotate", [logrotateConfigPath()]);
 			logger.info("Logrotate completed.");
 		} catch (e) {
 			logger.warn(e);

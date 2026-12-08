@@ -38,7 +38,11 @@ mkdir -p \
 touch /var/log/nginx/error.log || true
 chmod 777 /var/log/nginx/error.log || true
 chmod -R 777 /var/cache/nginx || true
-chmod 644 /etc/logrotate.d/nginx-proxy-manager
+chmod 644 /etc/logrotate.d/proxydeck
+# A custom config mounted at the pre-rename path is used instead (see backend/lib/logrotate.js)
+if [ -f /etc/logrotate.d/nginx-proxy-manager ]; then
+	chmod 644 /etc/logrotate.d/nginx-proxy-manager 2>/dev/null || true
+fi
 
 # nginx has not been started yet, so any pid file here is stale. Remove it,
 # otherwise a pid file owned by another user stops nginx starting as PUID:PGID
