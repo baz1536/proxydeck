@@ -1,6 +1,6 @@
 {
 	"name": "proxydeck",
-	"version": "2.17.1+fork.5",
+	"version": "2.17.1+fork.6",
 	"description": "ProxyDeck: a fork of Nginx Proxy Manager",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"contributors": [

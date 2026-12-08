@@ -54,8 +54,10 @@ COPY LICENSE /LICENSE
 COPY LICENSE /usr/share/doc/proxydeck/LICENSE
 
 WORKDIR /app
+# node-gyp downloads ~67MB of Node headers when sqlite3 builds from source; drop them in this layer
 RUN yarn install \
-	&& yarn cache clean
+	&& yarn cache clean \
+	&& rm -rf /root/.cache/node-gyp /tmp/yarn--*
 
 # Remove frontend service not required for prod, dev nginx config as well
 RUN rm -rf /etc/s6-overlay/s6-rc.d/user/contents.d/frontend /etc/nginx/conf.d/dev.conf \
