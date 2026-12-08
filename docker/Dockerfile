@@ -46,7 +46,7 @@ COPY docker/rootfs /
 
 # MIT licence: the copyright notice and licence text must ship with the software
 COPY LICENSE /LICENSE
-COPY LICENSE /usr/share/doc/npm-fork/LICENSE
+COPY LICENSE /usr/share/doc/proxydeck/LICENSE
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA
 COPY --from=testca /home/step/certs/root_ca.crt /etc/ssl/certs/NginxProxyManager.crt
@@ -66,12 +66,12 @@ ENTRYPOINT [ "/init" ]
 
 LABEL org.label-schema.schema-version="1.0" \
 	org.label-schema.license="MIT" \
-	org.label-schema.name="npm-fork" \
+	org.label-schema.name="proxydeck" \
 	org.label-schema.description="ProxyDeck: an unofficial fork of Nginx Proxy Manager (MIT). Not affiliated with or endorsed by the upstream project." \
 	org.label-schema.url="https://github.com/baz1536/proxydeck" \
 	org.label-schema.vcs-url="https://github.com/baz1536/proxydeck.git" \
-	org.label-schema.cmd="docker run --rm -ti baz1536/npm-fork:latest" \
-	org.opencontainers.image.title="npm-fork" \
+	org.label-schema.cmd="docker run --rm -ti baz1536/proxydeck:latest" \
+	org.opencontainers.image.title="proxydeck" \
 	org.opencontainers.image.description="ProxyDeck: an unofficial fork of Nginx Proxy Manager (MIT)" \
 	org.opencontainers.image.licenses="MIT" \
 	org.opencontainers.image.source="https://github.com/baz1536/proxydeck"
