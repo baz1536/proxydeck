@@ -34,6 +34,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./backend/package.json').version")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "commit=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+          echo "date=$(date -u '+%Y-%m-%d %T %Z')" >> $GITHUB_OUTPUT
           echo "docker_tag=${VERSION//+/-}" >> $GITHUB_OUTPUT
 
       - name: Build frontend
@@ -54,6 +56,11 @@ jobs:
           file: docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          # Shown in the banner when you open a shell in the container (docker/rootfs/root/.bashrc)
+          build-args: |
+            BUILD_VERSION=${{ steps.version.outputs.version }}
+            BUILD_COMMIT=${{ steps.version.outputs.commit }}
+            BUILD_DATE=${{ steps.version.outputs.date }}
           tags: |
             ${{ vars.DOCKERHUB_IMAGE }}:${{ steps.version.outputs.docker_tag }}
             ${{ vars.DOCKERHUB_IMAGE }}:latest
