@@ -181,6 +181,9 @@ jobs:
             || echo "PUT connection dropped (expected — this stack fronts Portainer's own traffic) — continuing"
 
       - name: Deploy via Portainer API (MacBook Air)
+        # A laptop, often off or asleep: warn, but don't fail the release over it.
+        id: macbook_air
+        continue-on-error: true
         env:
           PORTAINER_URL: ${{ secrets.PORTAINER_URL }}
           PORTAINER_API_KEY: ${{ secrets.PORTAINER_API_KEY }}
@@ -231,3 +234,7 @@ jobs:
           done
           echo "Deploy did not settle to Status 1 after 30s"
           exit 1
+
+      - name: Warn if the MacBook Air was not updated
+        if: steps.macbook_air.outcome == 'failure'
+        run: echo "::warning::MacBook Air was not updated (Portainer could not reach it, or the deploy did not settle). The rest of the release succeeded."
