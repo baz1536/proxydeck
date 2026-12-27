@@ -7,7 +7,7 @@
 		"@cypress/grep": "^7.0.0",
 		"@jc21/cypress-swagger-validation": "^0.3.2",
 		"@quobix/vacuum": "^0.36.2",
-		"axios": "^1.21.0",
+		"axios": "^1.23.0",
 		"chalk": "^5.6.2",
 		"cypress": "^16.2.1",
 		"cypress-multi-reporters": "^2.1.0",
@@ -28,5 +28,13 @@
 		"swagger-lint": "vacuum lint -b -q -d -a --no-clip -n=warn"
 	},
 	"author": "",
-	"license": "ISC"
+	"license": "ISC",
+	"resolutions": {
+		"cross-spawn": "^7.1.1",
+		"glob": "^14.0.6",
+		"minimatch": "^11.0.10",
+		"tar": "^8.1.5",
+		"underscore": "^1.13.8",
+		"ws": "^7.5.14"
+	}
 }
