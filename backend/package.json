@@ -1,6 +1,6 @@
 {
 	"name": "proxydeck",
-	"version": "2.17.1+fork.7",
+	"version": "2.17.1+fork.8",
 	"description": "ProxyDeck: a fork of Nginx Proxy Manager",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"contributors": [
@@ -34,7 +34,7 @@
 		"liquidjs": "10.30.1",
 		"lodash": "^4.18.1",
 		"moment": "^2.31.0",
-		"mysql2": "^3.24.6",
+		"mysql2": "^3.27.0",
 		"node-rsa": "^2.0.0",
 		"objection": "4.4.3",
 		"otplib": "^13.6.0",
